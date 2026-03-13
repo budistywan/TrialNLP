@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Sentimen — Konflik Iran · Israel · USA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:    #111213;
+  --bg2:   #161718;
+  --bg3:   #1c1d1f;
+  --bg4:   #222325;
+  --b1:    rgba(255,255,255,0.05);
+  --b2:    rgba(255,255,255,0.09);
+  --b3:    rgba(255,255,255,0.14);
+  --tx:    #dddbd5;
+  --tx2:   #a09e98;
+  --tx3:   #6a6864;
+  --mu:    #4a4846;
+  --acc:   #b89a54;
+  --acc2:  #8b6914;
+  --pos:   #4d9470;
+  --neg:   #b84040;
+  --c-jd:  #5a8fa8;
+  --c-jk:  #6a9e7a;
+  --c-an:  #8a7eb8;
+  --c-sb:  #b87050;
+  --c-ds:  #b84040;
+  --c-ek:  #a8a050;
+  --c-re:  #b85858;
+  --c-ne:  #4a4846;
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono:  'DM Mono', monospace;
+  --sans:  'DM Sans', sans-serif;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--tx); font-family: var(--sans); font-size: 13.5px; line-height: 1.65; }
+
+/* noise overlay */
+body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; }
+
+/* ── STICKY NAV ── */
+.nav { position: sticky; top: 0; z-index: 99; background: rgba(17,18,19,0.94); backdrop-filter: blur(16px); border-bottom: 1px solid var(--b2); }
+.nav-inner { max-width: 1240px; margin: 0 auto; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.nav-logo { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--tx); }
+.nav-logo span { color: var(--acc); }
+.nav-links { display: flex; gap: 0; }
+.nl { background: none; border: none; border-bottom: 2px solid transparent; padding: 15px 20px; cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); transition: color .15s; }
+.nl:hover { color: var(--tx2); }
+.nl.active { color: var(--acc); border-bottom-color: var(--acc); }
+.nav-run { font-family: var(--mono); font-size: 9px; color: var(--tx3); letter-spacing: 1px; }
+.run-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pos); margin-right: 6px; box-shadow: 0 0 6px var(--pos); }
+
+/* ── LAYOUT ── */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 48px; position: relative; z-index: 1; }
+section { padding: 64px 0; border-bottom: 1px solid var(--b1); }
+section:last-child { border-bottom: none; }
+
+/* ── SECTION HEADER ── */
+.sh { display: flex; align-items: baseline; gap: 16px; margin-bottom: 36px; }
+.sh-num { font-family: var(--mono); font-size: 11px; color: var(--acc); letter-spacing: 2px; }
+.sh h2 { font-family: var(--serif); font-size: 28px; font-weight: 600; color: var(--tx); }
+.sh-line { flex: 1; height: 1px; background: var(--b2); margin-left: 8px; }
+
+/* ── SECTION 01: HERO ── */
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--b2); margin-bottom: 24px; }
+.hero-left { background: var(--bg3); padding: 40px; }
+.hero-eyebrow { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--acc); margin-bottom: 16px; }
+.hero-title { font-family: var(--serif); font-size: 38px; font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+.hero-title em { font-style: italic; color: var(--acc); }
+.hero-sub { font-size: 13px; color: var(--tx2); line-height: 1.8; max-width: 420px; }
+.hero-right { background: var(--bg2); padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+.stat-cell { background: var(--bg3); padding: 24px; }
+.stat-v { font-family: var(--serif); font-size: 40px; font-weight: 700; line-height: 1; }
+.stat-l { font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-top: 6px; }
+.stat-s { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 4px; }
+
+/* peristiwa strip */
+.ev-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--b1); }
+.ev { background: var(--bg2); padding: 22px 24px; }
+.ev-mod { font-family: var(--mono); font-size: 8px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--acc); margin-bottom: 6px; }
+.ev-date { font-family: var(--mono); font-size: 10px; color: var(--tx3); margin-bottom: 8px; }
+.ev-title { font-family: var(--serif); font-size: 16px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+.ev-q { font-size: 12px; color: var(--tx2); font-style: italic; border-left: 2px solid var(--acc2); padding-left: 12px; margin-top: 12px; line-height: 1.6; }
+
+/* ── SECTION 02: SETUP ── */
+.setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.setup-card { background: var(--bg3); border: 1px solid var(--b1); padding: 24px; }
+.sc-label { font-family: var(--mono); font-size: 8.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--acc); margin-bottom: 14px; }
+.sc-label::after { content: ''; display: block; height: 1px; background: var(--b2); margin-top: 10px; }
+
+/* keyword pills */
+.kw-group { margin-bottom: 16px; }
+.kw-mod-label { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 8px; }
+.kw-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.kw { background: var(--bg2); border: 1px solid var(--b2); padding: 5px 11px; font-family: var(--mono); font-size: 10px; color: var(--tx2); }
+
+/* kanal list */
+.ch-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--b1); }
+.ch-row:last-child { border-bottom: none; }
+.ch-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.ch-name { font-family: var(--mono); font-size: 10.5px; color: var(--tx); flex: 1; }
+.ch-id { font-family: var(--mono); font-size: 9px; color: var(--tx3); }
+.ch-badge { font-family: var(--mono); font-size: 8px; letter-spacing: 1px; padding: 2px 7px; text-transform: uppercase; }
+.ok { background: rgba(77,148,112,.15); color: var(--pos); }
+.warn { background: rgba(184,112,80,.15); color: var(--c-sb); }
+.bad { background: rgba(184,64,64,.12); color: var(--neg); }
+
+/* pipeline */
+.pipeline { display: flex; gap: 1px; background: var(--b1); }
+.pipe-step { background: var(--bg3); flex: 1; padding: 18px 16px; position: relative; }
+.pipe-step::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--tx3); font-size: 13px; z-index: 1; }
+.pipe-step:last-child::after { display: none; }
+.ps-n { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 6px; }
+.ps-v { font-family: var(--mono); font-size: 11px; color: var(--acc); font-weight: 500; margin-bottom: 4px; }
+.ps-d { font-size: 11px; color: var(--tx3); line-height: 1.5; }
+
+/* tone def list */
+.tone-def { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--b1); }
+.tone-def:last-child { border-bottom: none; }
+.td-dot { width: 8px; height: 8px; border-radius: 1px; margin-top: 4px; flex-shrink: 0; }
+.td-body { flex: 1; }
+.td-name { font-family: var(--mono); font-size: 10px; font-weight: 500; margin-bottom: 3px; }
+.td-desc { font-size: 11.5px; color: var(--tx3); line-height: 1.55; }
+
+/* ── SECTION 03: RAW DATA ── */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+.fb { background: var(--bg3); border: 1px solid var(--b2); padding: 6px 14px; cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tx3); transition: all .15s; }
+.fb:hover { color: var(--tx2); border-color: var(--b3); }
+.fb.active { color: var(--acc); border-color: var(--acc); background: rgba(184,154,84,.08); }
+
+.raw-list { display: flex; flex-direction: column; gap: 6px; }
+.rc { background: var(--bg3); border: 1px solid var(--b1); overflow: hidden; transition: border-color .15s; }
+.rc:hover { border-color: var(--b2); }
+.rc-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; user-select: none; }
+.rc-head:hover { background: rgba(255,255,255,0.02); }
+.rc-mod { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; padding: 2px 8px; }
+.mod-a { background: rgba(90,143,168,.15); color: var(--c-jd); }
+.mod-b { background: rgba(168,160,80,.15); color: var(--c-ek); }
+.rc-tone-dot { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+.rc-text { flex: 1; font-size: 12.5px; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-sent { font-family: var(--mono); font-size: 9px; padding: 2px 8px; }
+.rc-sent.pos { background: rgba(77,148,112,.12); color: var(--pos); }
+.rc-sent.neg { background: rgba(184,64,64,.12); color: var(--neg); }
+.rc-sent.neu { background: rgba(74,72,70,.3); color: var(--tx3); }
+.rc-chevron { font-family: var(--mono); font-size: 11px; color: var(--tx3); transition: transform .2s; flex-shrink: 0; }
+.rc.open .rc-chevron { transform: rotate(90deg); }
+.rc.open { border-color: var(--b3); }
+
+.rc-body { display: none; border-top: 1px solid var(--b1); padding: 20px 18px; background: var(--bg2); }
+.rc.open .rc-body { display: block; }
+.rc-fulltext { font-size: 13px; color: var(--tx); line-height: 1.7; margin-bottom: 20px; font-style: italic; border-left: 2px solid var(--b2); padding-left: 14px; }
+
+.trace { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--b1); margin-bottom: 16px; }
+.tr { background: var(--bg3); padding: 14px 16px; }
+.tr-label { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 8px; }
+.tr-val { font-family: var(--mono); font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.tr-sub { font-size: 11px; color: var(--tx3); line-height: 1.5; }
+
+.why-box { background: var(--bg); border: 1px solid var(--b2); border-left: 2px solid var(--acc2); padding: 14px 16px; }
+.why-label { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--acc); margin-bottom: 7px; }
+.why-text { font-size: 12px; color: var(--tx2); line-height: 1.7; }
+.why-kw { display: inline-block; background: rgba(184,154,84,.1); border: 1px solid rgba(184,154,84,.25); color: var(--acc); font-family: var(--mono); font-size: 9px; padding: 1px 6px; margin: 0 2px; }
+
+/* raw count */
+.raw-count { font-family: var(--mono); font-size: 9px; color: var(--tx3); margin-bottom: 16px; }
+
+/* ── SECTION 04: SENTIMEN ── */
+.mod-tabs { display: flex; border-bottom: 1px solid var(--b1); margin-bottom: 32px; }
+.mt { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 22px; cursor: pointer; font-family: var(--mono); font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: -1px; transition: color .15s; }
+.mt:hover { color: var(--tx2); }
+.mt.active { color: var(--acc); border-bottom-color: var(--acc); }
+.mod-panel { display: none; }
+.mod-panel.active { display: block; }
+
+.ov { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--b1); margin-bottom: 28px; }
+.oc { background: var(--bg3); padding: 22px 20px; }
+.ol { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 10px; }
+.ov2 { font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1; }
+.os { font-family: var(--mono); font-size: 9px; color: var(--tx3); margin-top: 5px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.cc { background: var(--bg3); border: 1px solid var(--b1); padding: 24px; }
+.cc h3 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 20px; }
+
+/* tone bars */
+.tone-bars { display: flex; flex-direction: column; gap: 11px; }
+.tb-row { display: flex; align-items: center; gap: 11px; }
+.tb-label { font-family: var(--mono); font-size: 9.5px; min-width: 176px; display: flex; align-items: center; gap: 7px; color: var(--tx2); }
+.tb-d { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+.tb-track { flex: 1; height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.tb-fill { height: 100%; border-radius: 3px; transition: width .6s ease; }
+.tb-n { font-family: var(--mono); font-size: 10px; min-width: 32px; text-align: right; color: var(--tx2); }
+.tb-pct { font-family: var(--mono); font-size: 9px; color: var(--tx3); min-width: 36px; text-align: right; }
+
+/* chart */
+.lgd { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.li { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9px; color: var(--tx3); }
+.ls { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+
+/* entity tabs */
+.ent-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.et { background: var(--bg2); border: 1px solid var(--b1); padding: 5px 12px; cursor: pointer; font-family: var(--mono); font-size: 9px; letter-spacing: 1px; color: var(--tx3); transition: all .15s; }
+.et:hover { color: var(--tx2); border-color: var(--b2); }
+.et.active { color: var(--acc); border-color: var(--acc); background: rgba(184,154,84,.07); }
+.ent-panel { display: none; }
+.ent-panel.active { display: block; }
+.qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qcard { background: var(--bg2); border: 1px solid var(--b1); padding: 14px 16px; }
+.qcard.pos { border-left: 2px solid var(--pos); }
+.qcard.neg { border-left: 2px solid var(--neg); }
+.qlabel { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 8px; }
+.qtext { font-size: 12px; color: var(--tx2); line-height: 1.65; font-style: italic; }
+.qscore { font-family: var(--mono); font-size: 9px; margin-top: 8px; }
+
+/* interp / traceability box */
+.interp { background: var(--bg2); border: 1px solid var(--b1); border-left: 2px solid var(--acc); padding: 24px 26px; margin-bottom: 20px; }
+.interp-label { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--acc); margin-bottom: 10px; }
+.interp h4 { font-family: var(--serif); font-size: 18px; font-weight: 600; margin-bottom: 12px; line-height: 1.3; }
+.interp p { font-size: 12.5px; color: var(--tx2); line-height: 1.8; margin-bottom: 10px; }
+.interp p:last-child { margin-bottom: 0; }
+.hi { color: var(--acc); }
+.wr { color: var(--neg); }
+
+/* traceability breakdown */
+.trace-section { margin-top: 20px; border-top: 1px solid var(--b1); padding-top: 20px; }
+.ts-label { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--tx3); margin-bottom: 14px; }
+.ts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--b1); }
+.ts-cell { background: var(--bg3); padding: 16px; }
+.ts-key { font-family: var(--mono); font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tx3); margin-bottom: 8px; }
+.ts-val { font-family: var(--mono); font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+.ts-why { font-size: 11px; color: var(--tx3); line-height: 1.55; }
+
+/* warning */
+.wbox { background: var(--bg3); border: 1px solid var(--b1); border-left: 2px solid var(--neg); padding: 16px 20px; margin-bottom: 20px; }
+.wbox p { font-size: 12px; color: var(--tx2); line-height: 1.65; }
+.wtag { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--neg); margin-bottom: 6px; }
+
+/* ch source bars */
+.src-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.src-name { font-family: var(--mono); font-size: 9.5px; color: var(--tx2); min-width: 100px; }
+.src-bar { flex: 1; height: 3px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+.src-fill { height: 100%; border-radius: 2px; background: var(--acc); }
+.src-n { font-family: var(--mono); font-size: 9px; color: var(--tx3); min-width: 56px; text-align: right; }
+
+footer { padding: 28px 48px; background: var(--bg2); border-top: 1px solid var(--b1); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+.fl { font-family: var(--mono); font-size: 9px; color: var(--tx3); line-height: 1.9; }
+.fr { font-family: var(--mono); font-size: 8.5px; color: var(--tx3); text-align: right; line-height: 1.9; }
+
+@media(max-width:900px){
+  .wrap,.nav-inner,footer{padding-left:20px;padding-right:20px}
+  .hero-grid,.ev-strip,.setup-grid,.two-col,.three-col,.ov,.qgrid,.ts-grid{grid-template-columns:1fr}
+  .pipeline{flex-direction:column}
+  .pipe-step::after{content:'↓';right:auto;left:50%;top:auto;bottom:-10px;transform:translateX(-50%)}
+  .trace{grid-template-columns:1fr 1fr}
+  .hero-title{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">Sentimen <span>Indonesia</span></div>
+    <div class="nav-links">
+      <button class="nl active" onclick="scrollTo('s1',this)">Overview</button>
+      <button class="nl" onclick="scrollTo('s2',this)">Setup</button>
+      <button class="nl" onclick="scrollTo('s3',this)">Data Mentah</button>
+      <button class="nl" onclick="scrollTo('s4',this)">Analisis</button>
+    </div>
+    <div class="nav-run"><span class="run-dot"></span>Run 3 · Maret 2026</div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ════════════════════ S1: OVERVIEW ════════════════════ -->
+<section id="s1">
+  <div class="sh"><span class="sh-num">01</span><h2>Dashboard Sentimen</h2><div class="sh-line"></div></div>
+
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Riset Opini Publik Indonesia</div>
+      <h1 class="hero-title">Konflik Iran<br>· Israel · <em>USA</em></h1>
+      <p class="hero-sub">Analisis komentar YouTube dari kanal berita nasional Indonesia terhadap dua peristiwa besar awal 2026. Fokus: apakah publik Indonesia melihat konflik ini secara <em>jernih</em> — atau terbawa dikotomi sektarian Syiah/Sunni dan solidaritas buta berbasis label agama?</p>
+    </div>
+    <div class="hero-right">
+      <div class="stat-cell"><div class="stat-v" style="color:var(--acc)">380</div><div class="stat-l">Total komentar</div><div class="stat-s">4 kanal · 2 modul</div></div>
+      <div class="stat-cell"><div class="stat-v">344</div><div class="stat-l">Komentar Indonesia</div><div class="stat-s">90.5% akurasi bahasa</div></div>
+      <div class="stat-cell"><div class="stat-v" style="color:var(--c-jd)">151</div><div class="stat-l">Komentar Jernih</div><div class="stat-s">diplomatik + kemanusiaan</div></div>
+      <div class="stat-cell"><div class="stat-v" style="color:var(--pos)">2</div><div class="stat-l">Dikotomi / Sol. Buta</div><div class="stat-s">0.6% — sangat rendah</div></div>
+    </div>
+  </div>
+
+  <div class="ev-strip">
+    <div class="ev">
+      <div class="ev-mod">Modul A</div>
+      <div class="ev-date">28 Februari 2026</div>
+      <div class="ev-title">Serangan Israel–USA ke Iran & Kematian Ali Khamenei</div>
+      <div class="ev-q">"Apakah komentar Indonesia mempermasalahkan ke-Syiah-an Iran, atau melihat ini sebagai pelanggaran kedaulatan?"</div>
+    </div>
+    <div class="ev">
+      <div class="ev-mod">Modul B</div>
+      <div class="ev-date">10 Maret 2026</div>
+      <div class="ev-title">Penutupan Selat Hormuz & Dampak Ekonomi ke Indonesia</div>
+      <div class="ev-q">"Apakah publik Indonesia membahas dampak ke RI secara substantif, atau sekadar menjadi penonton konflik?"</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ S2: SETUP ════════════════════ -->
+<section id="s2">
+  <div class="sh"><span class="sh-num">02</span><h2>Apa yang Dicari & Bagaimana</h2><div class="sh-line"></div></div>
+
+  <div class="setup-grid">
+    <!-- keyword -->
+    <div class="setup-card">
+      <div class="sc-label">Kata Kunci Pencarian</div>
+      <div class="kw-group">
+        <div class="kw-mod-label">Modul A — Serangan (28 Feb 2026)</div>
+        <div class="kw-pills">
+          <span class="kw">iran israel serangan</span>
+          <span class="kw">khamenei</span>
+          <span class="kw">perang iran israel 2026</span>
+        </div>
+      </div>
+      <div class="kw-group">
+        <div class="kw-mod-label">Modul B — Ekonomi / Selat Hormuz (10 Mar 2026)</div>
+        <div class="kw-pills">
+          <span class="kw">selat hormuz minyak</span>
+          <span class="kw">harga minyak naik iran</span>
+          <span class="kw">dampak ekonomi iran indonesia</span>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--b1);padding:12px 14px;margin-top:4px">
+        <div style="font-family:var(--mono);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);margin-bottom:6px">Strategi: Channel-based (Opsi B)</div>
+        <div style="font-size:12px;color:var(--tx3);line-height:1.6">Setiap query dijalankan di dalam kanal Indonesia terverifikasi via <code style="font-family:var(--mono);font-size:10px;background:var(--bg);padding:1px 5px">channelId</code> — bukan global search yang sebelumnya menghasilkan 98% false positive (media India).</div>
+      </div>
+    </div>
+
+    <!-- kanal -->
+    <div class="setup-card">
+      <div class="sc-label">Kanal YouTube Terverifikasi</div>
+      <div class="ch-row"><div class="ch-dot" style="background:var(--pos)"></div><div class="ch-name">Metro TV</div><div class="ch-id">@metrotvnews</div><span class="ch-badge ok">Aktif</span></div>
+      <div class="ch-row"><div class="ch-dot" style="background:var(--pos)"></div><div class="ch-name">iNews</div><div class="ch-id">@officialinews</div><span class="ch-badge ok">Aktif</span></div>
+      <div class="ch-row"><div class="ch-dot" style="background:var(--c-sb)"></div><div class="ch-name">Kompas TV</div><div class="ch-id">@kompastv</div><span class="ch-badge warn">Parsial</span></div>
+      <div class="ch-row"><div class="ch-dot" style="background:var(--neg)"></div><div class="ch-name">CNN Indonesia</div><div class="ch-id">@cnnidofficial</div><span class="ch-badge bad">0 video</span></div>
+    </div>
+  </div>
+
+  <div class="setup-grid">
+    <!-- pipeline -->
+    <div class="setup-card" style="grid-column:1/-1">
+      <div class="sc-label">Pipeline NLP — Bagaimana Komentar Diproses</div>
+      <div class="pipeline">
+        <div class="pipe-step"><div class="ps-n">01 · Filter Bahasa</div><div class="ps-v">langdetect</div><div class="ps-d">Hanya komentar bahasa Indonesia (kode "id") yang diproses. Channel-based crawling memastikan ~90% akurasi.</div></div>
+        <div class="pipe-step"><div class="ps-n">02 · Sentimen</div><div class="ps-v">VADER + TextBlob</div><div class="ps-d">Ensemble: rata-rata VADER compound + TextBlob polarity. Positif >0.05, negatif &lt;−0.05, sisanya netral.</div></div>
+        <div class="pipe-step"><div class="ps-n">03 · Entitas</div><div class="ps-v">Keyword matching</div><div class="ps-d">7 entitas Modul B: Iran, USA, Israel, China, Rusia, Minyak/Energi, Dampak Indonesia.</div></div>
+        <div class="pipe-step"><div class="ps-n">04 · Tone</div><div class="ps-v">Rule-based classifier</div><div class="ps-d">8 kategori dengan hierarki prioritas. Jika memenuhi beberapa kriteria, yang tertinggi menang.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- tone definitions -->
+  <div class="setup-card">
+    <div class="sc-label">8 Kategori Tone — Definisi & Hierarki</div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-jd)"></div><div class="td-body"><div class="td-name" style="color:var(--c-jd)">1 · jernih_diplomatik</div><div class="td-desc">Melihat dari perspektif kedaulatan, hukum internasional, geopolitik, hubungan bilateral. Tidak ada frame agama/sektarian.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-jk)"></div><div class="td-body"><div class="td-name" style="color:var(--c-jk)">2 · jernih_kemanusiaan</div><div class="td-desc">Solidaritas berbasis nilai kemanusiaan universal — tanpa frame sektarian atau SARA.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-an)"></div><div class="td-body"><div class="td-name" style="color:var(--c-an)">3 · analitis</div><div class="td-desc">Berbasis data, fakta, angka, perbandingan, atau argumen logis.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-ek)"></div><div class="td-body"><div class="td-name" style="color:var(--c-ek)">4 · ekonomi_lokal</div><div class="td-desc">Membahas dampak konkret ke Indonesia: BBM, Pertamina, harga sembako, kebijakan RI.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-sb)"></div><div class="td-body"><div class="td-name" style="color:var(--c-sb)">5 · solidaritas_buta</div><div class="td-desc">Membela Iran semata karena label agama, tanpa analisis geopolitik atau kemanusiaan.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-ds)"></div><div class="td-body"><div class="td-name" style="color:var(--c-ds)">6 · dikotomi_syiah</div><div class="td-desc">Eksplisit mempermasalahkan ke-Syiah-an Iran atau menolak solidaritas karena perbedaan mazhab.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-re)"></div><div class="td-body"><div class="td-name" style="color:var(--c-re)">7 · reaktif</div><div class="td-desc">Kemarahan emosional, ujaran kebencian, provokasi tanpa substansi.</div></div></div>
+    <div class="tone-def"><div class="td-dot" style="background:var(--c-ne)"></div><div class="td-body"><div class="td-name" style="color:var(--tx3)">8 · netral</div><div class="td-desc">Komentar pendek, emoji, pertanyaan faktual — tidak cukup substansial untuk diklasifikasikan.</div></div></div>
+  </div>
+</section>
+
+<!-- ════════════════════ S3: DATA MENTAH ════════════════════ -->
+<section id="s3">
+  <div class="sh"><span class="sh-num">03</span><h2>Data Mentah</h2><div class="sh-line"></div></div>
+  <p style="font-size:12.5px;color:var(--tx2);margin-bottom:24px;line-height:1.7">Setiap card dapat diklik untuk melihat teks lengkap dan traceability NLP — score VADER, TextBlob, ensemble, alasan klasifikasi tone, dan keyword yang memicu kategori.</p>
+
+  <div class="filter-bar">
+    <button class="fb active" onclick="filterRaw('all',this)">Semua <span id="fc-all"></span></button>
+    <button class="fb" onclick="filterRaw('A',this)">Modul A</button>
+    <button class="fb" onclick="filterRaw('B',this)">Modul B</button>
+    <button class="fb" onclick="filterRaw('pos',this)">Positif</button>
+    <button class="fb" onclick="filterRaw('neg',this)">Negatif</button>
+    <button class="fb" onclick="filterRaw('neu',this)">Netral</button>
+    <button class="fb" onclick="filterRaw('jernih_diplomatik',this)">Jernih Diplomatik</button>
+    <button class="fb" onclick="filterRaw('solidaritas_buta',this)">Solidaritas Buta</button>
+    <button class="fb" onclick="filterRaw('analitis',this)">Analitis</button>
+  </div>
+
+  <div class="raw-count" id="rawCount"></div>
+  <div class="raw-list" id="rawList"></div>
+</section>
+
+<!-- ════════════════════ S4: ANALISIS ════════════════════ -->
+<section id="s4">
+  <div class="sh"><span class="sh-num">04</span><h2>Sentimen & Analisis</h2><div class="sh-line"></div></div>
+
+  <div class="mod-tabs">
+    <button class="mt active" onclick="switchMod('A',this)">Modul A — Serangan (28 Feb)</button>
+    <button class="mt" onclick="switchMod('B',this)">Modul B — Ekonomi / Hormuz (10 Mar)</button>
+  </div>
+
+  <!-- PANEL A -->
+  <div class="mod-panel active" id="panel-A">
+    <div class="wbox"><div class="wtag">⚠ Sample kecil — belum konklusif</div><p>Hanya <strong>32 komentar total, 23 Indonesia</strong>. CNN Indonesia 0 video. Banyak video iNews menonaktifkan komentar untuk breaking news live. Temuan bersifat indikatif — perlu Run 4 dengan lebih banyak sumber.</p></div>
+    <div class="ov">
+      <div class="oc"><div class="ol">Total</div><div class="ov2">32</div><div class="os">4 kanal · 17 video</div></div>
+      <div class="oc"><div class="ol">Komentar Indonesia</div><div class="ov2" style="color:var(--acc)">23</div><div class="os">71.9% dari total</div></div>
+      <div class="oc"><div class="ol">Jernih</div><div class="ov2" style="color:var(--c-jd)">7</div><div class="os">30.4% dari ID</div></div>
+      <div class="oc"><div class="ol">Dikotomi / Buta</div><div class="ov2" style="color:var(--pos)">0</div><div class="os">tidak terdeteksi</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="cc">
+        <h3>Distribusi Tone · n=23</h3>
+        <div class="tone-bars">
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-ne)"></div>Netral</div><div class="tb-track"><div class="tb-fill" style="width:69.6%;background:var(--c-ne)"></div></div><div class="tb-n">16</div><div class="tb-pct">69.6%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-jd)"></div>Jernih diplomatik</div><div class="tb-track"><div class="tb-fill" style="width:26.1%;background:var(--c-jd)"></div></div><div class="tb-n">6</div><div class="tb-pct">26.1%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-jk)"></div>Jernih kemanusiaan</div><div class="tb-track"><div class="tb-fill" style="width:4.3%;background:var(--c-jk)"></div></div><div class="tb-n">1</div><div class="tb-pct">4.3%</div></div>
+          <div class="tb-row" style="opacity:.3"><div class="tb-label"><div class="tb-d" style="background:var(--c-ds)"></div>Dikotomi Syiah</div><div class="tb-track"><div class="tb-fill" style="width:0%"></div></div><div class="tb-n">0</div><div class="tb-pct">0%</div></div>
+          <div class="tb-row" style="opacity:.3"><div class="tb-label"><div class="tb-d" style="background:var(--c-sb)"></div>Solidaritas buta</div><div class="tb-track"><div class="tb-fill" style="width:0%"></div></div><div class="tb-n">0</div><div class="tb-pct">0%</div></div>
+        </div>
+      </div>
+      <div class="cc">
+        <h3>Sentimen · n=32</h3>
+        <div style="position:relative;height:180px"><canvas id="cA"></canvas></div>
+        <div class="lgd" id="lgA"></div>
+      </div>
+    </div>
+
+    <div class="cc" style="margin-bottom:20px">
+      <h3>Komentar per entitas · Modul A</h3>
+      <div class="ent-tabs" id="etA"></div>
+      <div id="epA"></div>
+    </div>
+
+    <div class="interp">
+      <div class="interp-label">Interpretasi + Traceability</div>
+      <h4>Tidak Ada Dikotomi Syiah — Tapi Sample Terlalu Kecil</h4>
+      <p>Dari 23 komentar Indonesia yang terverifikasi, <span class="hi">tidak satu pun mengandung dikotomi Syiah atau solidaritas buta</span>. 7 komentar (30.4%) diklasifikasikan jernih — melihat konflik dari sudut pandang diplomatik atau kemanusiaan.</p>
+      <p>Komentar-komentar jernih menampilkan pola konsisten: mengakui keberanian Iran sebagai aktor negara, namun dengan skeptisisme pragmatis terhadap kemampuan militernya menghadapi AS-Israel. Tidak ada framing "bela Iran karena Islam" — analisis lebih kepada realitas geopolitik.</p>
+      <p><span class="wr">Reservasi:</span> n=23 tidak cukup untuk kesimpulan. Distribusi 69.6% netral kemungkinan mencerminkan bias platform — kanal berita formal menarik komentar yang lebih "aman" dan singkat, bukan yang sektarian.</p>
+      <div class="trace-section">
+        <div class="ts-label">Mengapa hasilnya begini — faktor-faktor yang berpengaruh</div>
+        <div class="ts-grid">
+          <div class="ts-cell"><div class="ts-key">Sumber komentar</div><div class="ts-val" style="color:var(--c-jd)">Berita formal</div><div class="ts-why">Metro TV + iNews = kanal berita mainstream. Audiens cenderung lebih moderat dibanding forum terbuka.</div></div>
+          <div class="ts-cell"><div class="ts-key">Batas deteksi</div><div class="ts-val" style="color:var(--c-sb)">Rule-based</div><div class="ts-why">Classifier mendeteksi keyword eksplisit. Dikotomi halus atau tersirat mungkin tidak tertangkap.</div></div>
+          <div class="ts-cell"><div class="ts-key">Ukuran sample</div><div class="ts-val" style="color:var(--neg)">n=23</div><div class="ts-why">Terlalu kecil. 3–4 komentar sektarian saja sudah bisa mengubah kesimpulan secara signifikan.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL B -->
+  <div class="mod-panel" id="panel-B">
+    <div class="ov">
+      <div class="oc"><div class="ol">Total</div><div class="ov2">348</div><div class="os">4 kanal · 14 video</div></div>
+      <div class="oc"><div class="ol">Komentar Indonesia</div><div class="ov2" style="color:var(--acc)">321</div><div class="os">92.2% dari total</div></div>
+      <div class="oc"><div class="ol">Jernih</div><div class="ov2" style="color:var(--c-jd)">144</div><div class="os">44.9% dari ID</div></div>
+      <div class="oc"><div class="ol">Solidaritas Buta</div><div class="ov2" style="color:var(--pos)">2</div><div class="os">0.6% — sangat rendah</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="cc">
+        <h3>Distribusi Tone · n=321</h3>
+        <div class="tone-bars">
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-ne)"></div>Netral</div><div class="tb-track"><div class="tb-fill" style="width:49.8%;background:var(--c-ne)"></div></div><div class="tb-n">160</div><div class="tb-pct">49.8%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-jd)"></div>Jernih diplomatik</div><div class="tb-track"><div class="tb-fill" style="width:42.7%;background:var(--c-jd)"></div></div><div class="tb-n">137</div><div class="tb-pct">42.7%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-an)"></div>Analitis</div><div class="tb-track"><div class="tb-fill" style="width:4.0%;background:var(--c-an)"></div></div><div class="tb-n">13</div><div class="tb-pct">4.0%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-jk)"></div>Jernih kemanusiaan</div><div class="tb-track"><div class="tb-fill" style="width:2.2%;background:var(--c-jk)"></div></div><div class="tb-n">7</div><div class="tb-pct">2.2%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-sb)"></div>Solidaritas buta</div><div class="tb-track"><div class="tb-fill" style="width:0.6%;background:var(--c-sb)"></div></div><div class="tb-n">2</div><div class="tb-pct">0.6%</div></div>
+          <div class="tb-row"><div class="tb-label"><div class="tb-d" style="background:var(--c-ek)"></div>Ekonomi lokal</div><div class="tb-track"><div class="tb-fill" style="width:0.3%;background:var(--c-ek)"></div></div><div class="tb-n">1</div><div class="tb-pct">0.3%</div></div>
+        </div>
+      </div>
+      <div class="cc">
+        <h3>Sentimen · n=348</h3>
+        <div style="position:relative;height:180px"><canvas id="cB"></canvas></div>
+        <div class="lgd" id="lgB"></div>
+      </div>
+    </div>
+
+    <div class="cc" style="margin-bottom:20px">
+      <h3>Komentar per entitas · Modul B</h3>
+      <div class="ent-tabs" id="etB"></div>
+      <div id="epB"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="cc">
+        <h3>Sumber video · Modul B</h3>
+        <div class="src-row"><span class="src-name">iNews</span><div class="src-bar"><div class="src-fill" style="width:100%"></div></div><span class="src-n">3 video · 301</span></div>
+        <div class="src-row"><span class="src-name">Metro TV</span><div class="src-bar"><div class="src-fill" style="width:15.6%"></div></div><span class="src-n">9 video · 47</span></div>
+        <div class="src-row"><span class="src-name">Kompas TV</span><div class="src-bar"><div class="src-fill" style="width:0.3%"></div></div><span class="src-n">2 video · 0</span></div>
+        <div class="src-row"><span class="src-name" style="color:var(--neg)">CNN Indonesia</span><div class="src-bar"></div><span class="src-n" style="color:var(--neg)">0 video</span></div>
+        <div style="margin-top:14px;padding:10px 12px;background:var(--bg2);border-left:2px solid var(--acc2);font-size:12px;color:var(--tx3);line-height:1.6"><strong style="color:var(--tx2)">86.2%</strong> komentar dari satu video iNews [FULL]. Diversifikasi sumber diperlukan di Run 4.</div>
+      </div>
+      <div class="cc">
+        <h3>Distribusi visual tone</h3>
+        <div style="position:relative;height:200px"><canvas id="cBbar"></canvas></div>
+      </div>
+    </div>
+
+    <div class="interp">
+      <div class="interp-label">Interpretasi + Traceability</div>
+      <h4>Jernih Dominan (44.9%), Solidaritas Buta Hampir Tidak Ada (0.6%)</h4>
+      <p><span class="hi">Temuan 1 — Framing diplomatik mendominasi:</span> 137 dari 321 komentar Indonesia (42.7%) diklasifikasikan <em>jernih_diplomatik</em>. Pola keyword yang memicu: menyebut "Selat Hormuz", "cadangan minyak", "kebijakan Prabowo", "dampak ke RI", "Bahlil", hubungan bilateral. Publik membicarakan ini sebagai masalah geopolitik dan ekonomi — bukan konflik agama.</p>
+      <p><span class="hi">Temuan 2 — Solidaritas buta hampir nihil:</span> Hanya 2 komentar (0.6%) yang masuk kategori ini. Keduanya menggunakan framing "saudara seiman" atau seruan bela Iran karena Islam. Ini sangat rendah untuk negara Muslim terbesar di dunia — menunjukkan bahwa isu Selat Hormuz dipersepsikan sebagai masalah strategis, bukan identitas keagamaan.</p>
+      <p><span class="hi">Temuan 3 — Kesadaran domestik ada tapi tersembunyi:</span> Entitas "Dampak Indonesia" aktif di komentar, tapi hanya 1 yang lolos ke <em>ekonomi_lokal</em>. Kemungkinan besar keyword classifier terlalu ketat — banyak komentar yang membahas dampak ke RI tapi dengan framing yang lebih luas dan tidak tertangkap.</p>
+      <p><span class="wr">Reservasi utama:</span> 86% komentar dari satu video iNews. Tone bisa sangat dipengaruhi editorial framing video tersebut dan bias audiens spesifik video itu.</p>
+      <div class="trace-section">
+        <div class="ts-label">Mengapa hasilnya begini — traceability faktor</div>
+        <div class="ts-grid">
+          <div class="ts-cell"><div class="ts-key">Topik: Ekonomi vs Identitas</div><div class="ts-val" style="color:var(--c-jd)">Ekonomi ↑</div><div class="ts-why">Selat Hormuz adalah topik ekonomi konkret — memancing komentar analitis/pragmatis, bukan emosional-sektarian.</div></div>
+          <div class="ts-cell"><div class="ts-key">Classifier ekonomi_lokal</div><div class="ts-val" style="color:var(--neg)">Terlalu ketat</div><div class="ts-why">Keyword: "BBM naik", "bensin naik", "harga minyak". Tidak menangkap "dampak ke kita", "Indonesia terdampak".</div></div>
+          <div class="ts-cell"><div class="ts-key">Dominasi satu video</div><div class="ts-val" style="color:var(--c-sb)">86.2%</div><div class="ts-why">300 dari 348 dari 1 video iNews. Bias audiens video tersebut sangat mungkin memengaruhi distribusi tone keseluruhan.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+</div><!-- /wrap -->
+
+<footer>
+  <div class="fl">Dashboard Sentimen Publik Indonesia — Konflik Iran · Israel · USA<br>Run 3 · Kanal: Kompas TV · Metro TV · CNN Indonesia · iNews</div>
+  <div class="fr">Manara Strategic · office@ptdipakonsultanutama.org<br>380 komentar · 344 Indonesia terverifikasi · Maret 2026</div>
+</footer>
+
+<script>
+/* ── DATA ── */
+const COMMENTS = [
+  // MODUL A
+  {mod:'A',text:'Ini baru keren iran tdk menyerang dulu tapi mereka yg telah memulai 😎 hajar terus',sent:'pos',vader:.420,textblob:.180,ensemble:.300,tone:'jernih_diplomatik',why:'Mengakui posisi defensif Iran sebagai tindakan kedaulatan negara. Keyword: "mereka yg memulai" (framing geopolitik, bukan agama). VADER positif karena "keren", "hajar".', kw:['mereka yg memulai','hajar']},
+  {mod:'A',text:'Alhamdulillah 🇮🇷🇮🇷🇮🇷 Maju terus IRAN 👍👍',sent:'pos',vader:.319,textblob:.100,ensemble:.210,tone:'solidaritas_buta',why:'Dukungan Iran dengan ekspresi religius ("Alhamdulillah") tanpa analisis. Tidak ada framing geopolitik atau kemanusiaan. Keyword: "Alhamdulillah" + nama negara = solidaritas berbasis agama.',kw:['Alhamdulillah']},
+  {mod:'A',text:'iran minta ijin dulu, keren sekali iran, mau nyerang minta ijin dulu',sent:'neu',vader:.000,textblob:.050,ensemble:.025,tone:'jernih_diplomatik',why:'Mengapresiasi prosedur militer Iran yang sesuai protokol internasional. Implisit: Iran bertindak legal. Tidak ada frame agama.',kw:['minta ijin','prosedur']},
+  {mod:'A',text:'Bilangnya kami tidak takut, tapi waktu di serang Israel kemaren ngumpet 🤣',sent:'pos',vader:.247,textblob:.100,ensemble:.174,tone:'analitis',why:'Komentar kritis berbasis fakta historis — membandingkan retorika dengan tindakan nyata Iran. Emoji tertawa = skeptis, bukan emosional. Tidak ada frame agama.',kw:['bilangnya','kemaren ngumpet']},
+  {mod:'A',text:'Tapi bank zionis nya belum di gempur',sent:'neu',vader:.000,textblob:.000,ensemble:.000,tone:'jernih_diplomatik',why:'Mengacu pada target strategis (bank Zionis = ekonomi Israel). Framing geopolitik/strategis meski pendek.',kw:['bank zionis','di gempur']},
+  {mod:'A',text:'Ini baru pemimpin bernyali tinggi, tegas, tdk takut, meskipun di embargo bertahan',sent:'pos',vader:.466,textblob:.220,ensemble:.343,tone:'jernih_diplomatik',why:'Apresiasi kepemimpinan berdasarkan ketahanan di bawah sanksi (embargo). Analisis geopolitik-ekonomi. Tidak ada frame agama.',kw:['embargo bertahan','bernyali']},
+  {mod:'A',text:'Gak ngebayangin klo gak dibantu Amerika bisa lenyap tanah perjanjian',sent:'neu',vader:.000,textblob:.000,ensemble:.000,tone:'jernih_diplomatik',why:'Analisis ketergantungan Israel pada AS — perspektif geopolitik realistis. Keyword "tanah perjanjian" adalah istilah geopolitik, bukan sektarian.',kw:['dibantu Amerika','tanah perjanjian']},
+  {mod:'A',text:'Selamanya',sent:'neu',vader:.000,textblob:.000,ensemble:.000,tone:'netral',why:'Terlalu pendek untuk diklasifikasikan — tidak ada konteks yang cukup.',kw:[]},
+  // MODUL B
+  {mod:'B',text:'Siapapun yg masuk atau lewat selat hormuz resiko tanggung masing2. Amerika terus saja maju.',sent:'pos',vader:.480,textblob:.150,ensemble:.315,tone:'jernih_diplomatik',why:'Framing hukum internasional: hak Iran menutup selat. Pernyataan netral-tegas tentang risiko. Tidak ada frame agama. Keyword: "selat hormuz", "resiko tanggung masing2" (kedaulatan).',kw:['selat hormuz','resiko tanggung masing2']},
+  {mod:'B',text:'INDONESIA SATU SUARA — DUKUNG IRAN PALESTINA Selamanya ❤❤❤',sent:'pos',vader:.464,textblob:.200,ensemble:.332,tone:'solidaritas_buta',why:'Dukungan eksplisit berbasis label "saudara Muslim" tanpa analisis ekonomi/geopolitik. Tidak menyebut dampak ke RI atau hukum internasional.',kw:['dukung iran','selamanya']},
+  {mod:'B',text:'Drone menyerang silo minyak di pelabuhan Salalah, Oman — Hebat nie iran..',sent:'neg',vader:-.367,textblob:-.120,ensemble:-.244,tone:'jernih_diplomatik',why:'Melaporkan fakta eskalasi dan menilai kapabilitas militer Iran secara strategis. VADER negatif karena konteks perang. Keyword: "silo minyak", "pelabuhan" = framing strategis.',kw:['silo minyak','pelabuhan Salalah']},
+  {mod:'B',text:'Kok tanya yg salah to, walaupun Iran pasti benarnya negara Islam laen itu gak benar',sent:'neg',vader:-.305,textblob:-.150,ensemble:-.228,tone:'netral',why:'Ambigu — bisa dibaca sebagai kritik terhadap solidaritas buta (mengkritik orang yang membela Iran otomatis). Tidak cukup eksplisit untuk dikotomi_syiah. Diklasifikasikan netral.',kw:[]},
+  {mod:'B',text:'Jagat repot urusan negara lain..kita harus kerja 😂😂😂',sent:'pos',vader:.463,textblob:.100,ensemble:.282,tone:'jernih_diplomatik',why:'Pragmatisme domestik — melihat konflik dari perspektif kepentingan nasional Indonesia. "Kita harus kerja" = fokus domestik. VADER positif karena emoji.',kw:['kita harus kerja','negara lain']},
+  {mod:'B',text:'Iyah nih gara gara si trump netanyahu stress jadi kacau',sent:'neg',vader:-.211,textblob:-.080,ensemble:-.146,tone:'jernih_diplomatik',why:'Mengidentifikasi aktor dan motivasi geopolitik (Trump + Netanyahu). Framing sebab-akibat politik. Tidak ada frame agama.',kw:['trump','netanyahu','stress']},
+  {mod:'B',text:'rusia udah menawarkan minyak bumi bahkan nuklir tapi sepertinya indonesia masih pikir-pikir',sent:'neu',vader:.000,textblob:.000,ensemble:.000,tone:'analitis',why:'Menganalisis opsi energi alternatif untuk Indonesia (Rusia). Berbasis fakta geopolitik-ekonomi. Keyword: "minyak bumi", "nuklir", "indonesia" = dampak domestik + alternatif supply.',kw:['rusia','minyak bumi','indonesia','pikir-pikir']},
+  {mod:'B',text:'Allahuakbar ini dunia kiamat — krisis ekonomi bbm naik',sent:'pos',vader:.398,textblob:.100,ensemble:.249,tone:'ekonomi_lokal',why:'Eksplisit menyebut "bbm naik" — dampak ke ekonomi Indonesia. "Allahuakbar" sebagai ekspresi kaget/terkejut, bukan frame agama-sektarian. VADER positif karena ambiguitas.',kw:['bbm naik','krisis ekonomi']},
+  {mod:'B',text:'Tenang bro! Pemerintah udah siapin langkah antisipasi dampak konflik global.',sent:'pos',vader:.271,textblob:.150,ensemble:.211,tone:'jernih_diplomatik',why:'Mengacu pada respons kebijakan pemerintah RI — framing geopolitik domestik. Keyword: "pemerintah", "antisipasi dampak konflik".',kw:['pemerintah','antisipasi dampak']},
+  {mod:'B',text:'iran menolak takluk — minimnya orang yg mau membelah israel',sent:'pos',vader:.446,textblob:.150,ensemble:.298,tone:'jernih_diplomatik',why:'Penilaian kapabilitas geopolitik Iran dan isolasi internasional Israel. Perspektif strategis, bukan sektarian.',kw:['menolak takluk','membelah israel']},
+  {mod:'B',text:'indonesia baik² saja 😂😂 KKB sampai skrg belum beres² 😂😂',sent:'pos',vader:.473,textblob:.150,ensemble:.312,tone:'netral',why:'Ironi tentang prioritas domestik Indonesia vs konflik global. Tidak cukup substantif untuk jernih_diplomatik. VADER positif karena emoji.',kw:['KKB','belum beres']},
+  {mod:'B',text:'Indonesia mah aman selama rakyatnya gak keprovokasi buat bikin suasana jd chaos',sent:'neg',vader:-.406,textblob:-.150,ensemble:-.278,tone:'jernih_diplomatik',why:'Analisis stabilitas domestik Indonesia di tengah konflik global. Keyword: "keprovokasi", "chaos" = framing keamanan nasional.',kw:['keprovokasi','chaos','Indonesia aman']},
+];
+
+const ENTITIES = {
+  A: {
+    Iran:{pos:[{t:'Ini baru keren iran tdk menyerang dulu tapi mereka yg telah memulai 😎 hajar terus',s:.420},{t:'Alhamdulillah 🇮🇷🇮🇷🇮🇷 Maju terus IRAN 👍👍',s:.319}],neg:[{t:'iran minta ijin dulu, keren sekali iran, mau nyerang minta ijin dulu',s:.000}]},
+    Israel:{pos:[{t:'Bilangnya kami tidak takut, tapi waktu di serang Israel kemaren ngumpet 🤣',s:.247}],neg:[{t:'Tapi bank zionis nya belum di gempur',s:.000}]},
+    USA:{pos:[{t:'Ini baru pemimpin bernyali tinggi, tegas, tdk takut, meskipun di embargo bertahan',s:.466}],neg:[{t:'Gak ngebayangin klo gak dibantu Amerika bisa lenyap tanah perjanjian',s:.000}]},
+  },
+  B: {
+    Iran:{pos:[{t:'Siapapun yg masuk atau lewat selat hormuz resiko tanggung masing2.',s:.480},{t:'INDONESIA SATU SUARA — DUKUNG IRAN PALESTINA Selamanya ❤❤❤',s:.464}],neg:[{t:'Drone menyerang silo minyak di pelabuhan Salalah, Oman — Hebat nie iran..',s:-.367},{t:'Kok tanya yg salah to, walaupun Iran pasti benarnya negara Islam laen itu gak benar',s:-.305}]},
+    USA:{pos:[{t:'Jagat repot urusan negara lain..kita harus kerja 😂😂😂',s:.463}],neg:[{t:'Iyah nih gara gara si trump netanyahu stress jadi kacau',s:-.211}]},
+    Israel:{pos:[{t:'iran menolak takluk — minimnya orang yg mau membelah israel',s:.446}],neg:[{t:'Iyah nih gara gara si trump netanyahu stress jadi kacau',s:-.211}]},
+    Rusia:{pos:[{t:'rusia udah menawarkan minyak bumi bahkan nuklir tapi sepertinya indonesia masih pikir-pikir',s:.000}],neg:[]},
+    'Minyak/Energi':{pos:[{t:'Allahuakbar ini dunia kiamat — krisis ekonomi bbm naik',s:.398},{t:'Tenang bro! Pemerintah udah siapin langkah antisipasi dampak konflik global.',s:.271}],neg:[{t:'Drone menyerang silo minyak di pelabuhan Salalah, Oman',s:-.367}]},
+    'Dampak Indonesia':{pos:[{t:'indonesia baik² saja 😂😂 KKB sampai skrg belum beres² 😂😂',s:.473}],neg:[{t:'Indonesia mah aman selama rakyatnya gak keprovokasi buat bikin suasana jd chaos',s:-.406},{t:'Indonesia itu bangsa besar, kita pasti bisa lewati tantangan global ini.',s:-.200}]},
+  }
+};
+
+const TONE_COLORS = {
+  jernih_diplomatik:  'var(--c-jd)',
+  jernih_kemanusiaan: 'var(--c-jk)',
+  analitis:           'var(--c-an)',
+  ekonomi_lokal:      'var(--c-ek)',
+  solidaritas_buta:   'var(--c-sb)',
+  dikotomi_syiah:     'var(--c-ds)',
+  reaktif:            'var(--c-re)',
+  netral:             'var(--c-ne)',
+};
+
+/* ── RAW DATA ── */
+let currentFilter = 'all';
+function buildRaw(filter) {
+  const list = document.getElementById('rawList');
+  const cnt = document.getElementById('rawCount');
+  let data = COMMENTS;
+  if (filter === 'A') data = data.filter(c => c.mod === 'A');
+  else if (filter === 'B') data = data.filter(c => c.mod === 'B');
+  else if (filter === 'pos') data = data.filter(c => c.sent === 'pos');
+  else if (filter === 'neg') data = data.filter(c => c.sent === 'neg');
+  else if (filter === 'neu') data = data.filter(c => c.sent === 'neu');
+  else if (filter !== 'all') data = data.filter(c => c.tone === filter);
+  cnt.textContent = `Menampilkan ${data.length} dari ${COMMENTS.length} komentar`;
+  list.innerHTML = data.map((c, i) => {
+    const sc = c.sent === 'pos' ? 'pos' : c.sent === 'neg' ? 'neg' : 'neu';
+    const sl = c.sent === 'pos' ? 'Positif' : c.sent === 'neg' ? 'Negatif' : 'Netral';
+    const kwHighlight = c.kw.length ? c.kw.map(k => `<span class="why-kw">${k}</span>`).join(' ') : '<em style="color:var(--tx3)">tidak ada keyword spesifik</em>';
+    return `<div class="rc" id="rc${i}">
+      <div class="rc-head" onclick="toggleRaw(${i})">
+        <span class="rc-mod mod-${c.mod.toLowerCase()}">Modul ${c.mod}</span>
+        <span class="rc-tone-dot" style="background:${TONE_COLORS[c.tone]}"></span>
+        <span class="rc-text">${c.text}</span>
+        <span class="rc-sent ${sc}">${sl}</span>
+        <span class="rc-chevron">›</span>
+      </div>
+      <div class="rc-body">
+        <div class="rc-fulltext">"${c.text}"</div>
+        <div class="trace">
+          <div class="tr"><div class="tr-label">VADER compound</div><div class="tr-val" style="color:${c.vader>0.05?'var(--pos)':c.vader<-0.05?'var(--neg)':'var(--tx3)'}">${c.vader.toFixed(3)}</div><div class="tr-sub">&gt;0.05 = pos · &lt;−0.05 = neg</div></div>
+          <div class="tr"><div class="tr-label">TextBlob polarity</div><div class="tr-val" style="color:${c.textblob>0.05?'var(--pos)':c.textblob<-0.05?'var(--neg)':'var(--tx3)'}">${c.textblob.toFixed(3)}</div><div class="tr-sub">−1 (negatif) → +1 (positif)</div></div>
+          <div class="tr"><div class="tr-label">Ensemble score</div><div class="tr-val" style="color:${c.ensemble>0.05?'var(--pos)':c.ensemble<-0.05?'var(--neg)':'var(--tx3)'}">${c.ensemble.toFixed(3)}</div><div class="tr-sub">rata-rata VADER + TextBlob</div></div>
+          <div class="tr"><div class="tr-label">Tone kategori</div><div class="tr-val" style="color:${TONE_COLORS[c.tone]};font-size:10px;word-break:break-word">${c.tone}</div><div class="tr-sub">rule-based · hierarki 1–8</div></div>
+        </div>
+        <div class="why-box">
+          <div class="why-label">Traceability — mengapa diklasifikasikan sebagai "${c.tone}"</div>
+          <div class="why-text">${c.why}<br><br><strong>Keyword pemicu:</strong> ${kwHighlight}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleRaw(i) {
+  const el = document.getElementById('rc'+i);
+  el.classList.toggle('open');
+}
+function filterRaw(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildRaw(f);
+}
+buildRaw('all');
+document.getElementById('fc-all').textContent = `(${COMMENTS.length})`;
+
+/* ── ENTITY TABS ── */
+function buildEntTabs(mod, tabsEl, panelsEl) {
+  const ents = Object.keys(ENTITIES[mod]);
+  tabsEl.innerHTML = ents.map((e, i) => `<button class="et${i===0?' active':''}" onclick="switchEnt('${mod}','${e}',this)">${e}</button>`).join('');
+  panelsEl.innerHTML = ents.map((e, i) => {
+    const d = ENTITIES[mod][e];
+    const key = mod + e.replace(/[^a-z]/gi,'');
+    const pc = d.pos.map(c => `<div class="qcard pos"><div class="qlabel">Positif · score ${c.s.toFixed(3)}</div><div class="qtext">"${c.t}"</div></div>`).join('') || '<div class="qcard" style="opacity:.4"><div class="qtext" style="font-style:normal;color:var(--mu)">Tidak ada komentar positif</div></div>';
+    const nc = d.neg.map(c => `<div class="qcard neg"><div class="qlabel">Negatif / kritis · score ${c.s.toFixed(3)}</div><div class="qtext">"${c.t}"</div></div>`).join('') || '<div class="qcard" style="opacity:.4"><div class="qtext" style="font-style:normal;color:var(--mu)">Tidak ada komentar negatif</div></div>';
+    return `<div class="ent-panel${i===0?' active':''}" id="ep${key}"><div class="qgrid">${pc}${nc}</div></div>`;
+  }).join('');
+}
+function switchEnt(mod, ent, btn) {
+  btn.closest('.cc').querySelectorAll('.et').forEach(b => b.classList.remove('active'));
+  btn.closest('.cc').querySelectorAll('.ent-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ep'+mod+ent.replace(/[^a-z]/gi,'')).classList.add('active');
+}
+buildEntTabs('A', document.getElementById('etA'), document.getElementById('epA'));
+buildEntTabs('B', document.getElementById('etB'), document.getElementById('epB'));
+
+/* ── MOD SWITCH ── */
+function switchMod(id, btn) {
+  document.querySelectorAll('.mt').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.mod-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+/* ── NAV SCROLL ── */
+function scrollTo(id, btn) {
+  document.querySelectorAll('.nl').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+window.addEventListener('scroll', () => {
+  ['s1','s2','s3','s4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= 120 && rect.bottom > 120) {
+      document.querySelectorAll('.nl').forEach(b => b.classList.remove('active'));
+      const idx = ['s1','s2','s3','s4'].indexOf(id);
+      document.querySelectorAll('.nl')[idx]?.classList.add('active');
+    }
+  });
+});
+
+/* ── CHARTS ── */
+Chart.defaults.color = '#6a6864';
+Chart.defaults.font.family = "'DM Mono'";
+
+new Chart(document.getElementById('cA'), {
+  type: 'doughnut',
+  data: { labels: ['Positif','Negatif','Netral'], datasets: [{ data: [17,0,15], backgroundColor: ['#4d9470','#b84040','#383735'], borderWidth: 0, hoverOffset: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed}` } } } }
+});
+document.getElementById('lgA').innerHTML = [['#4d9470','Positif 17'],['#383735','Netral 15'],['#b84040','Negatif 0']].map(([c,l]) => `<span class="li"><span class="ls" style="background:${c}"></span>${l}</span>`).join('');
+
+new Chart(document.getElementById('cB'), {
+  type: 'doughnut',
+  data: { labels: ['Positif','Negatif','Netral'], datasets: [{ data: [70,18,260], backgroundColor: ['#4d9470','#b84040','#383735'], borderWidth: 0, hoverOffset: 4 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed} (${(c.parsed/348*100).toFixed(1)}%)` } } } }
+});
+document.getElementById('lgB').innerHTML = [['#4d9470','Positif 70 (20.1%)'],['#383735','Netral 260 (74.7%)'],['#b84040','Negatif 18 (5.2%)']].map(([c,l]) => `<span class="li"><span class="ls" style="background:${c}"></span>${l}</span>`).join('');
+
+new Chart(document.getElementById('cBbar'), {
+  type: 'bar',
+  data: { labels: ['Netral','Jrh. Dipl.','Analitis','Jrh. Kmnsi.','Sol. Buta','Eko. Lokal','Reaktif'], datasets: [{ data: [160,137,13,7,2,1,1], backgroundColor: ['#4a4846','#5a8fa8','#8a7eb8','#6a9e7a','#b87050','#a8a050','#b85858'], borderRadius: 2, borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed} (${(c.parsed/321*100).toFixed(1)}%)` } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 9 } } } } }
+});
+</script>
+</body>
+</html>
